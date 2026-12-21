@@ -38,7 +38,11 @@ def haversine_m(lat1, lon1, lat2, lon2, ele1=None, ele2=None):
 
 
 def parse_gpx(text):
-    root = ET.fromstring(str(text))
+    raw = str(text)
+    upper = raw.upper()
+    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+        raise ValueError("XML DOCTYPE and ENTITY declarations are not allowed")
+    root = ET.fromstring(raw)
     points = []
     for element in root.iter():
         if _local(element.tag) != "trkpt":
